@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>0.8.0</Version>
+    <ApplicationIcon>WinArk.ico</ApplicationIcon>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="WinArk.ico" />
+    <Content Include="$(BaseIntermediateOutputPath)visual\WinArk.LauncherGlass.dll"
+             Link="WinArk.LauncherGlass.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(BaseIntermediateOutputPath)visual\WinArk.TaskbarVisual.dll" LogicalName="WinArk.TaskbarVisual.dll" />
+  </ItemGroup>
+
+  <Target Name="BuildLauncherGlass" BeforeTargets="PrepareForBuild"
+          Inputs="Native\LauncherGlass.cpp;Native\Build.cmd"
+          Outputs="$(BaseIntermediateOutputPath)visual\WinArk.LauncherGlass.dll">
+    <Exec Command="call &quot;$(MSBuildProjectDirectory)\Native\Build.cmd&quot; &quot;$(BaseIntermediateOutputPath)visual&quot; launcher" />
+  </Target>
+
+  <Target Name="BuildTaskbarVisual" BeforeTargets="PrepareForBuild"
+          Inputs="Native\TaskbarVisual.cpp;Native\Dock.h;Native\Build.cmd"
+          Outputs="$(BaseIntermediateOutputPath)visual\WinArk.TaskbarVisual.dll">
+    <Exec Command="call &quot;$(MSBuildProjectDirectory)\Native\Build.cmd&quot; &quot;$(BaseIntermediateOutputPath)visual&quot;" />
+  </Target>
+</Project>

@@ -6,7 +6,7 @@
   自定义 Windows 11 任务栏，用快捷键打开应用和文件，在系统托盘查看硬件状态。
 </p>
 <p align="center">
-  <strong>v0.9.0</strong> · Windows 11 x64 · .NET 11 · GPL v3
+  <a href="https://github.com/xjackzenvey/WinArk/releases/latest"><strong>下载 v0.9.0</strong></a> · Windows 11 x64 · 已内置 .NET 11 · GPL v3
 </p>
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
@@ -24,7 +24,11 @@
 
 ## 快速开始
 
-如果你已有编译好的程序，请安装 [.NET 11 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/11.0)，保留整个程序目录并双击 `WinArk.exe`。首次启动会保留 Windows 默认任务栏。
+1. 下载 [WinArk-0.9.0-win-x64.zip](https://github.com/xjackzenvey/WinArk/releases/download/v0.9.0/WinArk-0.9.0-win-x64.zip)。免安装版已包含桌面运行时，无需另外安装 .NET。
+2. 将压缩包**完整解压**到准备长期使用的目录，保留所有 DLL 和子文件夹。
+3. 双击 `WinArk.exe`。首次启动会保留 Windows 默认任务栏。
+
+升级前请从系统托盘退出旧版。已有设置会自动加载。若已启用开机自启动，更换目录后请将该选项关闭再开启，更新启动路径。
 
 <details>
 <summary>从源码构建并运行</summary>

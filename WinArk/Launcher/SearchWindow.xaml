@@ -3,14 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
     WindowStartupLocation="Manual" ShowInTaskbar="False" Topmost="True" SizeToContent="Height"
-    Width="688" Title="WinArk 启动台" FontFamily="Microsoft YaHei UI" UseLayoutRounding="True"
+    Width="688" Title="WinArk 启动台" FontFamily="{StaticResource TextFont}" Language="zh-CN" UseLayoutRounding="True"
     TextOptions.TextFormattingMode="Display" FocusVisualStyle="{x:Null}"
     PreviewKeyDown="HandleKey" Deactivated="Dismiss" FocusManager.FocusedElement="{Binding ElementName=Query}">
     <Window.Resources>
-        <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#455571"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+            <Setter Property="Foreground" Value="#384B69"/>
         </Style>
     </Window.Resources>
     <Grid Margin="32,24,32,40">
@@ -28,7 +26,6 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="39"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Path Data="M 18.5,10 A 8.5,8.5 0 1 1 1.5,10 A 8.5,8.5 0 1 1 18.5,10 M 16.2,16.2 L 22.5,22.5"
                     Width="24" Height="24" Stroke="#465772" StrokeThickness="2.2" StrokeEndLineCap="Round"
@@ -50,17 +47,13 @@
                         </ControlTemplate>
                     </TextBox.Template>
                 </TextBox>
-                <TextBlock Grid.Column="1" x:Name="Placeholder" Text="搜索应用、文件和文件夹" IsHitTestVisible="False"
-                    VerticalAlignment="Center" Foreground="#50607A" FontSize="{Binding FontSize, ElementName=Query}"
+                <TextBlock Grid.Column="1" x:Name="Placeholder" Text="搜索…" IsHitTestVisible="False"
+                    VerticalAlignment="Center" Foreground="#384B69" FontSize="{Binding FontSize, ElementName=Query}"
                     Margin="3,0,0,0" TextTrimming="CharacterEllipsis"/>
-                <Border Grid.Column="2" Background="#80FFFFFF" CornerRadius="6"
-                    Padding="9,3,9,4" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Esc" Style="{StaticResource Hint}" FontFamily="Segoe UI" Foreground="#53627A"/>
-                </Border>
             </Grid>
             <Border x:Name="ResultsPanel" BorderBrush="#27506482" BorderThickness="0,1,0,0" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock x:Name="Message" Margin="24,20" Foreground="#637088" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Message" Margin="24,20" Style="{StaticResource Hint}" TextWrapping="Wrap" Visibility="Collapsed"/>
                     <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Padding="0" FocusVisualStyle="{x:Null}"
                         Margin="8" MaxHeight="336" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                         ScrollViewer.VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="None"
@@ -72,7 +65,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Cell" Background="Transparent" CornerRadius="11" Height="56" Padding="11,0">
+                                            <Border x:Name="Cell" Background="Transparent" CornerRadius="11" Height="52" Padding="11,0">
                                                 <ContentPresenter VerticalAlignment="Center"/>
                                             </Border>
                                             <ControlTemplate.Triggers>
@@ -91,7 +84,7 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid>
+                                <Grid ToolTip="{Binding Target}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="42"/>
                                         <ColumnDefinition Width="*"/>
@@ -113,22 +106,49 @@
                                         </TextBlock>
                                         <Image x:Name="IconImage" RenderOptions.BitmapScalingMode="HighQuality" Loaded="LoadIcon"/>
                                     </Grid>
-                                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="15" Foreground="#162644" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Detail}" ToolTip="{Binding Target}" Style="{StaticResource Hint}"
-                                            FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource SettingLabel}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Location}" FlowDirection="LeftToRight"
+                                            TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Location}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding TypeLabel}" Style="{StaticResource Hint}"/>
+                                    <Path Grid.Column="2" Data="M15,1 V9 H1 M6,4 L1,9 L6,14" VerticalAlignment="Center"
+                                          Margin="0,0,5,0" Stroke="#586F93" StrokeThickness="1.6" StrokeLineJoin="Round">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Hidden"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Border BorderThickness="0,1,0,0" BorderBrush="#27506482" Padding="22,11,22,13">
-                        <DockPanel>
-                            <TextBlock Text="↑ ↓   选择        Enter   打开" DockPanel.Dock="Right" Style="{StaticResource Hint}"/>
-                            <TextBlock x:Name="Count" Style="{StaticResource Hint}"/>
-                        </DockPanel>
-                    </Border>
+                    <TextBlock x:Name="LimitNote" Visibility="Collapsed" Style="{StaticResource Hint}" Margin="22,2,22,12"/>
                 </StackPanel>
             </Border>
         </StackPanel>

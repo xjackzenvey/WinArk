@@ -14,7 +14,7 @@ public partial class LauncherPage : UserControl
     private string? _inputError;
     private sealed record Source(string Name, string Path, bool Folder, bool Missing)
     {
-        public string Label => Missing ? "路径不可用" : Folder ? "文件夹" : "应用";
+        public string Label => Missing ? "路径不可用" : System.IO.Path.GetDirectoryName(Path) ?? "";
         public string Glyph => Folder ? "\uE8B7" : "\uECAA";
     }
 
@@ -77,13 +77,14 @@ public partial class LauncherPage : UserControl
             (catalog.ShellUnavailable ? "无法读取完整的系统应用列表，已使用开始菜单目录中的快捷方式。" : null);
         Error.Text = error ?? "";
         Error.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
-        Total.Text = index.Busy ? "正在更新索引…" : $"已索引 {catalog.Items.Length:N0} 项";
-        StartCount.Text = index.Busy && catalog.StartCount == 0 ? "正在读取…" : $"{catalog.StartCount} 个应用";
+        Total.Text = $"已索引 {catalog.Items.Length:N0} 项";
+        StartCount.Text = index.Busy ? "正在更新…" : $"{catalog.StartCount} 个应用";
         RefreshButton.IsEnabled = !index.Busy;
         Source Row(string path, bool folder) => new(LauncherItem.Local(path, folder).Name, path, folder,
             catalog.Missing.Contains(path, StringComparer.OrdinalIgnoreCase));
         var rows = options.Applications.Select(p => Row(p, false)).Concat(options.Folders.Select(p => Row(p, true))).ToArray();
         Sources.ItemsSource = rows;
+        Total.Visibility = rows.Length > 0 && !index.Busy ? Visibility.Visible : Visibility.Collapsed;
         EmptyState.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         SourcesScroll.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }

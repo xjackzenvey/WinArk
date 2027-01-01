@@ -56,7 +56,7 @@ internal static partial class Program
                 "Hotkey, glass and application index ready while hidden");
             window.TrayIcon!.ContextMenuStrip!.Items[0].PerformClick();
             await Task.Delay(220);
-            Check(window.IsVisible && !window.TrayIcon.Visible && window.Launcher.Registered &&
+            Check(window.IsVisible && window.TrayIcon.Visible && window.Launcher.Registered &&
                 Find<TaskbarPage>(window) != null, "Tray restores the same window and services");
             window.Navigation.Navigate(typeof(SettingsPage));
             await Task.Delay(180);

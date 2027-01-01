@@ -22,9 +22,14 @@ set "LIB=%VC%\lib\x64;%KITS%Lib\%SDK%\ucrt\x64;%KITS%Lib\%SDK%\um\x64"
 set "PATH=%VC%\bin\Hostx64\x64;%PATH%"
 if not exist "%~1" mkdir "%~1"
 if /i "%~2"=="launcher" goto launcher
+if /i "%~2"=="monitor" goto monitor
 cl.exe /nologo /utf-8 /std:c++20 /W4 /EHsc /MT /O2 /LD /guard:cf /permissive- /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_ME "%~dp0TaskbarVisual.cpp" "/Fo%~1\TaskbarVisual.obj" /link /NODEFAULTLIB:oldnames.lib "/IMPLIB:%~1\TaskbarVisual.lib" /EXPORT:DllGetClassObject,PRIVATE /EXPORT:DllCanUnloadNow,PRIVATE /GUARD:CF /DYNAMICBASE /NXCOMPAT "/OUT:%~1\WinArk.TaskbarVisual.dll" windowsapp.lib user32.lib ole32.lib oleaut32.lib
 exit /b %errorlevel%
 
 :launcher
 cl.exe /nologo /utf-8 /std:c++20 /W4 /EHsc /MT /O2 /LD /guard:cf /permissive- /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_ME "%~dp0LauncherGlass.cpp" "/Fo%~1\LauncherGlass.obj" /link /NODEFAULTLIB:oldnames.lib "/IMPLIB:%~1\LauncherGlass.lib" /GUARD:CF /DYNAMICBASE /NXCOMPAT "/OUT:%~1\WinArk.LauncherGlass.dll" windowsapp.lib dwmapi.lib CoreMessaging.lib user32.lib ole32.lib
+exit /b %errorlevel%
+
+:monitor
+cl.exe /nologo /utf-8 /std:c++20 /W4 /EHsc /MT /O2 /LD /guard:cf /permissive- /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_ME "%~dp0Monitor.cpp" "/Fo%~1\Monitor.obj" /link /NODEFAULTLIB:oldnames.lib "/IMPLIB:%~1\WinArk.Monitor.lib" /GUARD:CF /DYNAMICBASE /NXCOMPAT "/OUT:%~1\WinArk.Monitor.dll" dxcore.lib gdi32.lib
 exit /b %errorlevel%

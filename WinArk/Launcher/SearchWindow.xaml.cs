@@ -205,8 +205,9 @@ internal partial class SearchWindow : Window
         Results.ItemsSource = matches;
         Message.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         Results.Visibility = matches.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        Message.Text = _index.Error ?? (_index.Busy ? "正在更新索引…" : "找不到匹配项，请尝试其他名称。");
-        Count.Text = matches.Length == LauncherCatalog.Limit ? $"显示前 {matches.Length} 项" : $"{matches.Length} 个结果";
+        Message.Text = _index.Error ?? (_index.Busy ? "正在更新索引…" : "未找到结果");
+        LimitNote.Visibility = matches.Length == LauncherCatalog.Limit ? Visibility.Visible : Visibility.Collapsed;
+        LimitNote.Text = $"显示前 {LauncherCatalog.Limit} 项";
         if (matches.Length > 0) Select(0);
     }
 

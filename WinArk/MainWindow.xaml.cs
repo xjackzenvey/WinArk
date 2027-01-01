@@ -14,6 +14,8 @@ public partial class MainWindow : FluentWindow
 {
     private readonly string[] _args = Environment.GetCommandLineArgs().Skip(1).ToArray();
     internal Forms.NotifyIcon? TrayIcon { get; private set; }
+    internal MonitorWindow? MonitorCard { get; private set; }
+    private CancellationTokenSource? _pendingClick;
     private System.Drawing.Icon? _icon;
     internal bool IsExiting { get; set; }
     internal UserSettings Settings { get; }
@@ -43,6 +45,7 @@ public partial class MainWindow : FluentWindow
         if (IsSnapshot) { Opacity = 0; ShowInTaskbar = false; ShowActivated = false; }
         else SourceInitialized += (_, _) =>
         {
+            EnsureTrayIcon();
             // Both controllers need the HWND but neither needs a visible page.
             Launcher.Attach(this);
             var appearance = InitialTaskbar;
@@ -54,8 +57,6 @@ public partial class MainWindow : FluentWindow
     internal void StartInTray()
     {
         new WindowInteropHelper(this).EnsureHandle();
-        EnsureTrayIcon();
-        TrayIcon!.Visible = true;
     }
 
     private async void WindowLoaded(object sender, RoutedEventArgs e)
@@ -85,8 +86,6 @@ public partial class MainWindow : FluentWindow
         base.OnClosing(e);
         if (e.Cancel || IsExiting || IsSnapshot || !Settings.CloseToTray) return;
         e.Cancel = true;
-        EnsureTrayIcon();
-        TrayIcon!.Visible = true;
         Hide();
     }
 
@@ -99,25 +98,74 @@ public partial class MainWindow : FluentWindow
         menu.Items.Add("打开 WinArk", null, (_, _) => RestoreWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("退出", null, (_, _) => { IsExiting = true; Close(); });
-        TrayIcon = new Forms.NotifyIcon { Icon = _icon, Text = "WinArk", ContextMenuStrip = menu };
-        TrayIcon.MouseClick += (_, e) =>
+        menu.Opening += (_, _) => CancelMonitor();
+        TrayIcon = new Forms.NotifyIcon
+        {
+            Icon = _icon, Text = "WinArk · 单击监控，双击打开", ContextMenuStrip = menu, Visible = true
+        };
+        TrayIcon.MouseClick += TrayClick;
+        TrayIcon.MouseDoubleClick += (_, e) =>
         {
             if (e.Button == Forms.MouseButtons.Left) RestoreWindow();
         };
     }
 
+    private async void TrayClick(object? sender, Forms.MouseEventArgs e)
+    {
+        // NotifyIcon raises MouseClick from button-up with Clicks == 0.
+        if (IsExiting || e.Button != Forms.MouseButtons.Left) return;
+        _pendingClick?.Cancel();
+        // A click on the icon can deactivate the popup before MouseClick arrives.
+        if (MonitorCard is { IsVisible: true } or { RecentlyDismissed: true })
+        {
+            MonitorCard.Hide();
+            return;
+        }
+        var point = Forms.Cursor.Position;
+        using var pending = new CancellationTokenSource();
+        _pendingClick = pending;
+        try
+        {
+            // Swallow only the fastest double-clicks. Windows still recognizes
+            // slower ones and RestoreWindow dismisses an already visible card.
+            var guard = Task.Delay(80, pending.Token);
+            var baseline = Task.Run(HardwareSample.Capture, pending.Token);
+            var next = HardwareSample.CaptureNextAsync(baseline, pending.Token);
+            MonitorCard ??= new MonitorWindow();
+            await guard;
+            if (pending.IsCancellationRequested || IsExiting) return;
+            _pendingClick = null;
+            await MonitorCard.PresentAsync(point, baseline, next);
+        }
+        catch (OperationCanceledException) when (pending.IsCancellationRequested) { }
+        finally
+        {
+            pending.Cancel();
+            if (_pendingClick == pending) _pendingClick = null;
+        }
+    }
+
+    private void CancelMonitor()
+    {
+        _pendingClick?.Cancel();
+        if (MonitorCard?.IsVisible == true) MonitorCard.Hide();
+    }
+
     internal void RestoreWindow()
     {
         if (IsExiting) return;
+        CancelMonitor();
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        if (TrayIcon != null) TrayIcon.Visible = false;
     }
 
     protected override void OnClosed(EventArgs e)
     {
         IsExiting = true;
+        CancelMonitor();
+        MonitorCard?.Close();
+        MonitorCard = null;
         Taskbar.Dispose();
         Launcher.Dispose();
         if (TrayIcon != null)

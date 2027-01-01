@@ -3,59 +3,63 @@
 </p>
 <h1 align="center">WinArk</h1>
 <p align="center">
-  让 Windows 11 任务栏变成悬浮 Dock，用 <kbd>Alt</kbd> + <kbd>空格</kbd> 快速打开应用、文件和文件夹。
+  自定义 Windows 11 任务栏，用快捷键打开应用和文件，在系统托盘查看硬件状态。
+</p>
+<p align="center">
+  <strong>v0.9.0</strong> · Windows 11 x64 · .NET 11 · GPL v3
 </p>
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
   <a href="#任务栏">任务栏</a> ·
   <a href="#启动台">启动台</a> ·
+  <a href="#硬件监控">硬件监控</a> ·
   <a href="#后台运行">后台运行</a> ·
   <a href="#常见问题">常见问题</a> ·
   <a href="docs/development.md">开发与测试</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/taskbar.png" width="800" alt="WinArk 任务栏页面，正在预览悬浮 Dock 并调整透明度、高度、圆角和底部间距">
+  <img src="docs/images/taskbar.png" width="820" alt="WinArk 任务栏页面，正在预览悬浮 Dock 并调整透明度、高度、圆角和底部间距">
 </p>
 
 ## 快速开始
 
-WinArk 适用于 **Windows 11 x64**。首次启动时会保留系统任务栏的默认外观。
+如果你已有编译好的程序，请安装 [.NET 11 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/11.0)，保留整个程序目录并双击 `WinArk.exe`。首次启动会保留 Windows 默认任务栏。
 
-如果你已有编译好的程序，安装 [.NET 11 桌面运行时（Windows x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/11.0) 后，双击程序目录中的 `WinArk.exe` 即可。请保留同目录下的依赖文件。
+<details>
+<summary>从源码构建并运行</summary>
 
-### 从源码运行
+安装 [.NET 11 SDK](https://dotnet.microsoft.com/zh-cn/download/dotnet/11.0)。在 [Visual Studio Installer](https://learn.microsoft.com/zh-cn/cpp/build/vscpp-step-0-installation) 中选择“使用 C++ 的桌面开发”，勾选 MSVC x64 工具和带 C++/WinRT 的 Windows SDK。
 
-1. 安装 [.NET 11 SDK](https://dotnet.microsoft.com/zh-cn/download/dotnet/11.0)。
-2. 在 Visual Studio Installer 中选择[“使用 C++ 的桌面开发”](https://learn.microsoft.com/zh-cn/cpp/build/vscpp-step-0-installation)，勾选 MSVC x64 工具和带 C++/WinRT 的 Windows SDK。
-3. 在 PowerShell 中克隆仓库并进入项目目录。如果已经下载了源码，直接在项目根目录打开 PowerShell。
+在 PowerShell 中执行以下命令。已有源码时，从仓库根目录执行最后两行即可。
 
 ```powershell
 git clone https://github.com/xjackzenvey/WinArk.git
 Set-Location WinArk
-```
-
-构建并启动 WinArk。
-
-```powershell
 dotnet build WinArk.slnx -c Release
 .\WinArk\bin\Release\net11.0-windows\WinArk.exe
 ```
 
+</details>
+
+- **调整外观**　在任务栏页选择 **悬浮 Dock**，拖动滑块即可实时调整。
+- **搜索应用**　在启动台开启 **全局快捷键**，按 <kbd>Alt</kbd> + <kbd>空格</kbd> 输入应用名。
+- **查看负载**　单击系统托盘中的 WinArk 图标查看 CPU 和独显读数，双击打开主窗口。
+
 ## 任务栏
 
-在 **任务栏** 页面选择样式，拖动滑块就能看到系统任务栏同步变化。WinArk 会自动保存设置，下次启动时恢复。
+切换样式或拖动滑块时，系统任务栏会同步变化。WinArk 会保存选择，下次启动时自动恢复。
 
-| 样式 | 效果 |
+| 样式 | 应用内预览 |
 | --- | --- |
-| 初始 | 恢复 Windows 默认任务栏 |
-| 透明 | 隐去任务栏背景，直接显示后方的壁纸或窗口 |
-| 亚克力 | 模糊任务栏背后的内容，可调节玻璃透明度 |
-| 悬浮 Dock | 将应用图标和系统托盘分成圆角区域，应用区随图标数量伸缩 |
+| **初始**<br>恢复 Windows 默认背景 | <img src="docs/images/bar-default.png" width="540" alt="初始模式下的整条浅色任务栏"> |
+| **透明**<br>直接显示后方的壁纸或窗口 | <img src="docs/images/bar-clear.png" width="540" alt="透明模式下图标后方的壁纸清晰可见"> |
+| **亚克力**<br>模糊背景，透明度可调 | <img src="docs/images/bar-acrylic.png" width="540" alt="亚克力模式下背景经过模糊处理"> |
+| **悬浮 Dock**<br>应用区和托盘分开悬浮 | <img src="docs/images/bar-dock.png" width="540" alt="圆角 Dock 和独立的系统托盘区域"> |
 
-要复现上图的效果，选择 **悬浮 Dock**，将玻璃透明度调到 `25%`，高度设为 `43 px`，圆角设为 `20 px`，底部间距设为 `3 px`。想让 Dock 离屏幕下沿更远，只需调大底部间距。
+Dock 的应用区会随图标数量伸缩。系统显示天气小组件时，左侧会多出一个独立区域。空间不足时，相邻区域会自动合并。
 
-系统显示天气小组件时，Dock 左侧会多出一个独立区域。空间不足时，相邻区域会自动合并。
+要复现页首截图，将玻璃透明度设为 `25%`、高度设为 `43 px`、圆角设为 `20 px`、底部间距设为 `3 px`。
 
 <details>
 <summary>查看可调范围和默认值</summary>
@@ -75,30 +79,67 @@ dotnet build WinArk.slnx -c Release
 
 ## 启动台
 
-在 [启动台页面](docs/images/launcher.png) 点击 **打开搜索**，输入 `计算器` 或 `calc`，按 <kbd>Enter</kbd> 即可打开。开启 **全局快捷键** 后，随时按 <kbd>Alt</kbd> + <kbd>空格</kbd> 就能唤出或收起搜索框。
+点击 **打开搜索**，输入 `计算器`，按 <kbd>Enter</kbd> 打开。用 <kbd>↑</kbd> / <kbd>↓</kbd> 选择结果，按 <kbd>Esc</kbd> 收起。
 
 <p align="center">
   <img src="docs/images/search.png" width="680" alt="启动台在毛玻璃搜索框下列出开始菜单中的计算器">
 </p>
 
-默认就能搜索开始菜单中的桌面应用、快捷方式和 Microsoft Store 应用。
+启动台默认索引开始菜单中的桌面应用、快捷方式和 Microsoft Store 应用。开启 **全局快捷键** 后，按 <kbd>Alt</kbd> + <kbd>空格</kbd> 即可唤出或收起搜索框。这组按键默认用于 Windows 窗口菜单，WinArk 仅在运行且开关打开时接管它。
 
-- 点击 **添加应用** 可补充其他程序。点击 **添加文件夹** 或将文件夹拖到 **自定义来源**，即可搜索其中的应用、文件和子文件夹。
-- 用空格分隔多个关键词，例如 `项目 预算`。按 <kbd>↑</kbd> / <kbd>↓</kbd> 选择结果，按 <kbd>Enter</kbd> 打开，按 <kbd>Esc</kbd> 收起。
-- 拖动 **毛玻璃透明度** 滑块可单独调整搜索框和结果列表。默认值为 60%，调至 100% 仍保留背景模糊。
+- **添加应用**　选取其他程序或快捷方式，也可以直接拖到 **搜索范围**。
+- **添加文件夹**　索引其中的应用、文件和子文件夹。用空格分隔关键词，例如 `项目 预算`。文件和文件夹的结果会显示所在目录，方便区分同名项目。
+- **毛玻璃透明度**　同步调整搜索框和结果列表，独立于任务栏。默认值为 60%，调至 100% 仍保留背景模糊。
 
-全局快捷键默认关闭。启用后，WinArk 运行期间会接管 Windows 的窗口菜单快捷键。若提示冲突，请先在其他应用中释放这组按键。
+<details>
+<summary>查看启动台设置和搜索范围</summary>
+
+<img src="docs/images/launcher.png" width="820" alt="启动台设置中的全局快捷键、毛玻璃预览和搜索范围">
+
+全局快捷键默认关闭。若提示冲突，请先在其他应用中释放这组按键。新装应用未出现时，点击 **搜索范围** 旁的刷新按钮。
+
+</details>
+
+## 硬件监控
+
+v0.9.0 新增托盘监控卡片。主窗口在前台时也能使用托盘图标。若图标被折叠，点击任务栏右侧的向上箭头即可找到。
+
+<p align="center">
+  <img src="docs/images/monitor.png" width="380" alt="硬件监控卡片显示 CPU 和独立显卡的使用率、显卡温度及 CPU 温度不可用提示">
+</p>
+
+| 托盘操作 | 效果 |
+| --- | --- |
+| 左键单击 | 展开或收起监控卡片 |
+| 左键双击 | 打开主窗口，或将已有窗口带到前台 |
+| 右键单击 | 显示“打开 WinArk”和“退出”菜单 |
+
+打开卡片时，WinArk 会在后台读取硬件数据。若读数尚未就绪，使用率会暂时显示为 `—`。卡片打开期间约每秒刷新一次，点击外部或按 <kbd>Esc</kbd> 收起后停止定时采样。
+
+<details>
+<summary>为什么 CPU 温度显示不可用，或者没有显卡一栏？</summary>
+
+WinArk 只采用 Windows 能明确识别为 CPU 的热区读数。系统或驱动没有提供相应温度时，会显示“温度不可用”。显卡一栏只列出检测到的独立显卡。如果电脑仅配备核显，卡片就只显示 CPU。
+
+</details>
 
 ## 后台运行
 
-[设置页面](docs/images/settings.png) 有两个独立开关，默认均关闭。
+**设置** 页有两个独立开关，默认均关闭。
 
 | 开关 | 开启后 |
 | --- | --- |
 | 开机自启动 | 登录 Windows 时直接进入系统托盘，恢复上次的任务栏效果和已启用的启动台快捷键 |
-| 关闭窗口后在任务栏运行 | 点击 × 或按 <kbd>Alt</kbd> + <kbd>F4</kbd> 时隐藏主窗口，保留任务栏效果和快捷键 |
+| 关闭窗口时隐藏到托盘 | 点击 × 或按 <kbd>Alt</kbd> + <kbd>F4</kbd> 时隐藏主窗口，保留任务栏效果和快捷键 |
 
-只开启自启动，登录时也会直接进入托盘。单击托盘图标或再次运行 WinArk 可打开主窗口。要完全退出，右键点击托盘图标，选择 **退出**。
+双击托盘图标或再次运行 WinArk 可打开主窗口。要完全退出，右键点击托盘图标，选择 **退出**。
+
+<details>
+<summary>查看设置页面</summary>
+
+<img src="docs/images/settings.png" width="820" alt="开机自启动和关闭窗口时隐藏到托盘两个独立开关">
+
+</details>
 
 ## 常见问题
 

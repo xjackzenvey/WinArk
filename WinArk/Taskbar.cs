@@ -21,6 +21,7 @@ internal sealed class Taskbar : IDisposable
     private static readonly Guid Extension = new("d0aecc4c-db1e-4588-992b-63ca6e898f13");
     private readonly Window _window;
     public string Status { get; private set; } = "";
+    public bool ShowStatus { get; private set; }
     public event Action<string>? StatusChanged;
     private readonly DispatcherTimer _monitor = new() { Interval = TimeSpan.FromSeconds(2) };
     private nint _owner;
@@ -41,9 +42,10 @@ internal sealed class Taskbar : IDisposable
         _monitor.Tick += (_, _) => Refresh();
     }
 
-    private void Report(string status)
+    private void Report(string status, bool show = true)
     {
         Status = status;
+        ShowStatus = show;
         StatusChanged?.Invoke(status);
     }
 
@@ -175,7 +177,7 @@ internal sealed class Taskbar : IDisposable
         _retryAfter = 0;
         var error = Notify(frames);
         if (_dock != null && error == null) error = _placement.Apply(pid, _dock);
-        Report(error ?? "已应用到系统任务栏。退出时恢复系统外观，下次启动自动应用。");
+        Report(error ?? "已应用到系统任务栏。", show: error != null);
     }
 
     private static void Connect(uint pid)
@@ -240,7 +242,7 @@ internal sealed class Taskbar : IDisposable
             _retryAfter = 0;
             _attemptedShell = 0;
         }
-        Report(error ?? "正在使用系统默认外观。");
+        Report(error ?? "正在使用系统默认外观。", show: error != null);
     }
 
     public void Dispose()

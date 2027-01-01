@@ -6,7 +6,16 @@
     Title="WinArk" Icon="WinArk.ico" Width="1020" Height="704"
     ExtendsContentIntoTitleBar="True" ResizeMode="CanMinimize"
     WindowStartupLocation="CenterScreen" WindowBackdropType="None"
-    FontFamily="Microsoft YaHei UI" UseLayoutRounding="True">
+    FontFamily="{StaticResource TextFont}" FontSize="15" Language="zh-CN"
+    UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="SidebarItem" TargetType="ui:NavigationViewItem" BasedOn="{StaticResource {x:Type ui:NavigationViewItem}}">
+            <Setter Property="FontFamily" Value="{StaticResource TextFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+        </Style>
+    </ui:FluentWindow.Resources>
     <Grid x:Name="Root" Background="#EDF2FA">
         <Grid.RowDefinitions>
             <RowDefinition Height="40"/>
@@ -22,14 +31,26 @@
             IsBackButtonVisible="Collapsed" HeaderVisibility="Collapsed" FrameMargin="0"
             IsTopSeparatorVisible="False" IsFooterSeparatorVisible="True" TransitionDuration="0">
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="任务栏" Icon="{ui:SymbolIcon Desktop24}"
-                    TargetPageType="{x:Type local:TaskbarPage}" NavigationCacheMode="Required"/>
-                <ui:NavigationViewItem Content="启动台" Icon="{ui:SymbolIcon Apps24}"
-                    TargetPageType="{x:Type local:LauncherPage}" NavigationCacheMode="Required"/>
+                <ui:NavigationViewItem Content="任务栏" Style="{StaticResource SidebarItem}"
+                    TargetPageType="{x:Type local:TaskbarPage}" NavigationCacheMode="Required">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Desktop24" FontSize="20"/>
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="启动台" Style="{StaticResource SidebarItem}"
+                    TargetPageType="{x:Type local:LauncherPage}" NavigationCacheMode="Required">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Apps24" FontSize="20"/>
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
             <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="设置" Icon="{ui:SymbolIcon Settings24}"
-                    TargetPageType="{x:Type local:SettingsPage}" NavigationCacheMode="Required"/>
+                <ui:NavigationViewItem Content="设置" Style="{StaticResource SidebarItem}"
+                    TargetPageType="{x:Type local:SettingsPage}" NavigationCacheMode="Required">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Settings24" FontSize="20"/>
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
     </Grid>

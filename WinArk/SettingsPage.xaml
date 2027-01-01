@@ -4,46 +4,32 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Background="#F5F7FC">
     <StackPanel Margin="38,12,38,0">
-        <TextBlock Text="设置" FontSize="30" FontWeight="SemiBold" Foreground="#17243D" Margin="0,0,0,29"/>
-        <Border CornerRadius="10" BorderThickness="1" BorderBrush="#DFE5EE" Background="White" Padding="20,21" Margin="0,0,0,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7E8;" VerticalAlignment="Center"
-                           FontSize="22" Foreground="#245FE5" Margin="0,0,18,0"/>
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="开机自启动" FontSize="16" FontWeight="SemiBold" Foreground="#17243D"/>
-                    <TextBlock Text="登录 Windows 后自动在系统托盘运行，恢复上次的设置，不显示主窗口。"
-                        TextWrapping="Wrap" FontSize="13" Foreground="#637088" Margin="0,7,12,0"/>
-                </StackPanel>
-                <ui:ToggleSwitch Grid.Column="2" x:Name="StartupSwitch" VerticalAlignment="Center"
-                    AutomationProperties.Name="开机自启动" OnContent="开" OffContent="关"
-                    Checked="ChangeStartup" Unchecked="ChangeStartup"/>
-            </Grid>
+        <TextBlock Text="设置" Style="{StaticResource PageTitle}"/>
+        <Border Style="{StaticResource SettingsCard}" Padding="20,0">
+            <StackPanel>
+                <DockPanel Height="70" ToolTip="登录 Windows 后在托盘启动，恢复上次设置">
+                    <TextBlock Text="&#xE7E8;" Style="{StaticResource SettingGlyph}" Margin="0,0,16,0"/>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" x:Name="StartupSwitch" VerticalAlignment="Center"
+                        AutomationProperties.Name="开机自启动" OnContent="" OffContent=""
+                        AutomationProperties.HelpText="登录 Windows 后在托盘启动，恢复上次设置"
+                        Checked="ChangeStartup" Unchecked="ChangeStartup"/>
+                    <TextBlock Text="开机自启动" Style="{StaticResource SettingLabel}"/>
+                </DockPanel>
+                <TextBlock x:Name="StartupError" Style="{StaticResource SettingLabel}" Visibility="Collapsed" Foreground="#B42318"
+                           TextWrapping="Wrap" Margin="36,0,0,14"/>
+                <Border Height="1" Background="#E6EBF3"/>
+                <DockPanel Height="70" ToolTip="保留任务栏效果和快捷键，右键托盘图标可退出">
+                    <Path Data="M2,6 V3 H18 V6 M10,5 V14 M6,10 L10,14 L14,10 M2,13 V17 H18 V13"
+                          Width="20" Height="20" Stroke="#245FE5" StrokeThickness="1.5" StrokeLineJoin="Round"
+                          VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" x:Name="CloseToTraySwitch" VerticalAlignment="Center"
+                        AutomationProperties.Name="关闭窗口时隐藏到托盘" OnContent="" OffContent=""
+                        AutomationProperties.HelpText="保留任务栏效果和快捷键，右键托盘图标可退出"
+                        Checked="ChangeCloseBehavior" Unchecked="ChangeCloseBehavior"/>
+                    <TextBlock Text="关闭窗口时隐藏到托盘" Style="{StaticResource SettingLabel}"/>
+                </DockPanel>
+                <TextBlock x:Name="SaveError" Style="{StaticResource SettingLabel}" Foreground="#B42318" Margin="36,0,0,14" Visibility="Collapsed" TextWrapping="Wrap"/>
+            </StackPanel>
         </Border>
-        <TextBlock x:Name="StartupError" Foreground="#B42318" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
-        <Border CornerRadius="10" BorderThickness="1" BorderBrush="#DFE5EE" Background="White" Padding="20,21">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7F4;" VerticalAlignment="Center"
-                           FontSize="22" Foreground="#245FE5" Margin="0,0,18,0"/>
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="关闭窗口后在任务栏运行" FontSize="16" FontWeight="SemiBold" Foreground="#17243D"/>
-                    <TextBlock Text="关闭窗口时隐藏到系统托盘，保留任务栏效果和启动台快捷键。右键托盘图标可退出。"
-                        TextWrapping="Wrap" FontSize="13" Foreground="#637088" Margin="0,7,12,0"/>
-                </StackPanel>
-                <ui:ToggleSwitch Grid.Column="2" x:Name="CloseToTraySwitch" VerticalAlignment="Center"
-                    AutomationProperties.Name="关闭窗口后在任务栏运行"
-                    OnContent="开" OffContent="关" Checked="ChangeCloseBehavior" Unchecked="ChangeCloseBehavior"/>
-            </Grid>
-        </Border>
-        <TextBlock x:Name="SaveError" Foreground="#B42318" Margin="0,12,0,0" TextWrapping="Wrap"/>
     </StackPanel>
 </UserControl>

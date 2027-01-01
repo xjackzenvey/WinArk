@@ -1,6 +1,6 @@
 # WinArk 开发指南
 
-[返回首页](../README.md) · [构建](#构建) · [命令行](#命令行) · [任务栏实现](#任务栏实现) · [启动台实现](#启动台实现) · [配置与自启动](#配置与自启动) · [实机回归测试](#实机回归测试)
+[返回首页](../README.md) · [构建](#构建) · [命令行](#命令行) · [任务栏实现](#任务栏实现) · [启动台实现](#启动台实现) · [托盘监控](#托盘监控) · [配置与自启动](#配置与自启动) · [实机回归测试](#实机回归测试)
 
 ## 构建
 
@@ -13,13 +13,14 @@ dotnet build WinArk.slnx -c Release
 .\WinArk\bin\Release\net11.0-windows\WinArk.exe
 ```
 
-[解决方案](../WinArk.slnx) 包含主应用。[项目文件](../WinArk/WinArk.csproj) 会调用 [Native/Build.cmd](../WinArk/Native/Build.cmd) 编译两个原生组件。测试项目单独构建。
+[解决方案](../WinArk.slnx) 包含主应用。[项目文件](../WinArk/WinArk.csproj) 会调用 [Native/Build.cmd](../WinArk/Native/Build.cmd) 编译三个原生组件。测试项目单独构建。
 
 | 构建产物 | 部署方式 |
 | --- | --- |
 | `WinArk.exe` 和 `WinArk.dll` | 与运行时配置、依赖库一起保留在输出目录中 |
 | `WinArk.TaskbarVisual.dll` | 嵌入 `WinArk.dll`，按需释放到本机 |
 | `WinArk.LauncherGlass.dll` | 随主程序复制到输出目录，缺失时启动台使用实色背景 |
+| `WinArk.Monitor.dll` | 随主程序复制到输出目录，用于枚举独显和读取图形引擎计时及温度 |
 
 若提示 `MSVC x64 required`，请检查 `VCToolsInstallDir`，或确认 `vswhere.exe` 能定位安装了 x64 工具的 Visual Studio 实例。脚本也支持 `WinArk\obj\BuildTools\Contents\VC\Tools\MSVC` 下的本地工具链。如果只在此处安装了编译器，清理 `obj` 前请先备份工具链或安装上述工作负载。
 
@@ -47,6 +48,31 @@ $exe = '.\WinArk\bin\Release\net11.0-windows\WinArk.exe'
 & $exe --snapshot-settings settings-preview.png
 ```
 
+### 更新 README 截图
+
+从仓库根目录执行以下命令。先退出正在使用同一 Release 目录的 WinArk，保持桌面解锁。主界面通过 WPF 导出，启动台浮窗使用测试壁纸，监控卡片显示本机实时数据。
+
+```powershell
+$images = 'artifacts/readme-captures'
+New-Item -ItemType Directory -Force -Path $images | Out-Null
+dotnet build tests/WinArk.TaskbarCheck -c Release
+$app = 'WinArk/bin/Release/net11.0-windows/WinArk.dll'
+$checks = 'tests/WinArk.TaskbarCheck/bin/Release/net11.0-windows/WinArk.TaskbarCheck.dll'
+dotnet $app --snapshot "$images/taskbar.png"
+dotnet $app --snapshot-launcher "$images/launcher.png"
+dotnet $app --snapshot-settings "$images/settings.png"
+dotnet $checks --layout $images
+dotnet $checks --monitor "$images/monitor.png"
+```
+
+`--layout` 会直接渲染应用预览区底部的 96 个逻辑像素，生成 `bar-default.png`、`bar-clear.png`、`bar-acrylic.png` 和 `bar-dock.png`。对比图使用临时配置中的默认参数，页首大图使用本机 Dock 尺寸。检查启动台来源、搜索结果和硬件型号后，将这四张对比图与 `taskbar.png`、`launcher.png`、`settings.png`、`search.png`、`monitor.png` 复制到 [docs/images](images)。
+
+### 界面排版
+
+[Theme.xaml](../WinArk/Theme.xaml) 统一定义字体、文字颜色和滑块模板。英文和数字优先使用 Segoe UI Variable，中文使用 Microsoft YaHei UI。页面标题、分区标题、正文和辅助文字分别使用 28、18、15 和 13 个 WPF 逻辑像素。监控读数和滑块数值使用等宽数字。
+
+[TaskbarPage.cs](../WinArk/TaskbarPage.cs) 根据侧栏展开后的可用宽度重新排列样式按钮、预览区和滑块。修改布局后运行 `--layout`，检查控件边界、滑块点击区域和两端的位置。
+
 ## 任务栏实现
 
 [Taskbar.cs](../WinArk/Taskbar.cs) 负责连接当前会话的资源管理器。首次使用自定义样式时，WinArk 将内嵌组件释放到 `%LOCALAPPDATA%\WinArk\Native\<内容哈希>\`，通过 [XAML 诊断接口](https://learn.microsoft.com/windows/win32/api/xamlom/nf-xamlom-initializexamldiagnosticsex) 在资源管理器进程中加载。此过程无需注册 COM 或安装服务。
@@ -61,9 +87,19 @@ $exe = '.\WinArk\bin\Release\net11.0-windows\WinArk.exe'
 
 [LauncherCatalog.cs](../WinArk/Launcher/LauncherCatalog.cs) 合并开始菜单、商店应用和用户添加的来源。递归扫描时会跳过无权访问的内容，并避免递归进入目录联接。搜索忽略大小写，支持以空格分隔的多个关键词，精确匹配优先，最多返回 80 项。
 
-[LauncherIndex.cs](../WinArk/Launcher/LauncherIndex.cs) 在内存中维护索引，文件增删或重命名会触发更新。新安装商店应用或重新接入移动硬盘后，可以点击“刷新”。关闭全局快捷键并离开启动台页面后，索引和文件夹监视器会释放。
+[LauncherIndex.cs](../WinArk/Launcher/LauncherIndex.cs) 在内存中维护索引，文件增删或重命名会触发更新。新安装商店应用或重新接入移动硬盘后，可以点击“搜索范围”旁的刷新图标。关闭全局快捷键并离开启动台页面后，索引和文件夹监视器会释放。
 
 [LauncherGlass.cpp](../WinArk/Native/LauncherGlass.cpp) 通过 Windows Composition 在搜索窗口下方绘制圆角模糊层，WPF 负责着色、文字与交互。透明度为 0% 时使用不透明底色，100% 时仍保留模糊和浅色遮罩。Windows 关闭透明效果或开启高对比度时会切换到实色背景。
+
+## 托盘监控
+
+[MainWindow.xaml.cs](../WinArk/MainWindow.xaml.cs) 在创建主窗口句柄时注册托盘图标。单击后并行准备卡片和采集两组计数器，间隔约 60 毫秒。为避免快速双击时卡片闪现，保留 80 毫秒的短暂等待。若 Windows 稍后判定为双击，WinArk 会收起卡片并打开主窗口。导出预览图时不注册图标。
+
+硬件查询慢时，卡片会先显示，再填入读数。CPU 热区查询独立运行，不支持时隔 30 秒再尝试。收起卡片后停止定时采样，忽略尚未返回的旧读数。
+
+[HardwareSample.cs](../WinArk/Monitor/HardwareSample.cs) 用 [GetSystemTimes](https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes) 的两次读数计算 CPU 使用率。温度来自 Windows WMI 的 ACPI 热区及热区性能计数器，只使用名称明确指向 CPU 的读数。系统只报告通用热区或无权读取传感器时显示“温度不可用”。
+
+[Monitor.cpp](../WinArk/Native/Monitor.cpp) 通过 [DXCore](https://learn.microsoft.com/windows/win32/api/dxcore_interface/ne-dxcore_interface-dxcoreadapterproperty) 过滤软件渲染设备与核显。用适配器 LUID 匹配相邻样本，按最忙引擎的运行时间增量计算使用率。温度来自 [WDDM 适配器性能数据](https://learn.microsoft.com/windows-hardware/drivers/ddi/d3dkmthk/ns-d3dkmthk-_d3dkmt_adapter_perfdata)，单位为 0.1 °C。显卡查询和 WMI 读取均在后台执行。
 
 ## 配置与自启动
 
@@ -87,11 +123,17 @@ $exe = '.\WinArk\bin\Release\net11.0-windows\WinArk.exe'
 ### 设置、托盘和登录启动
 
 ```powershell
+dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --layout artifacts/ui-review
+dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --monitor "$env:TEMP\winark-monitor.png"
+dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --monitor-timing
 dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --tray
 dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --preferences
 dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --startup-check
 ```
 
+- `--layout` 检查四种样式的控件边界、滑块数量和端点、侧栏变宽后的布局及搜索来源列表。使用临时配置，不更改系统任务栏。指定输出目录时，还会在测试背景上打开搜索框并保存界面截图。
+- `--monitor` 在临时实例上触发托盘鼠标事件，验证快慢双击、单击显示实时读数、慢速传感器、收起卡片和退出时释放资源。可省略截图路径。
+- `--monitor-timing` 连续打开卡片六次，记录从触发托盘点击事件到 WPF 首帧和首次显示 CPU 使用率的时间。该计时不含实体鼠标和显示器的延迟。
 - `--tray` 用临时配置验证页面切换、关闭到托盘、恢复和退出，不改变任务栏样式。
 - `--preferences` 验证旧配置兼容性、四种样式、透明度端点、连续调整后退出、重启恢复及托盘退出。
 - `--startup-check` 需要 Alt + 空格可用。使用临时配置和隔离的注册表项，验证后台启动没有显示主窗口、恢复真实任务栏和快捷键、从托盘打开以及直接退出。无需注销，不会启用实际的自启动项。
@@ -105,7 +147,7 @@ dotnet run --project tests/WinArk.TaskbarCheck -c Release -- --glass-drag
 ```
 
 - `--launcher` 需要已安装系统计算器，且 Alt + 空格可用。使用临时目录验证应用、文件和子目录的搜索、索引刷新、快捷键冲突、托盘搜索、打开测试快捷方式及退出释放。可省略图片路径。换成 `--launcher-live` 还会模拟一次快捷键并尝试打开和关闭新的计算器窗口。
-- `--glass` 需要开启 Windows 透明效果。通过测试背景比较输入区和结果列表的透光程度与条纹模糊程度，同时验证窗口伸缩、隐藏和退出。
+- `--glass` 需要开启 Windows 透明效果。通过测试背景比较输入区和结果列表的透光程度与条纹模糊程度，分别等待背景更新和透明度设置写入，同时验证窗口伸缩、隐藏和退出。
 - `--glass-drag` 会短暂移动鼠标，拖动透明度滑块并检查输入区、结果列表与预览是否同步。请保持鼠标空闲，测试完成后会还原指针位置。
 
 ### 任务栏外观与焦点

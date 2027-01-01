@@ -1,0 +1,124 @@
+<Window x:Class="WinArk.MonitorWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual"
+        Width="380" SizeToContent="Height" UseLayoutRounding="True" Title="WinArk 硬件监控"
+        FontFamily="{StaticResource TextFont}" Language="zh-CN" TextOptions.TextFormattingMode="Display"
+        PreviewKeyDown="HandleKey" Deactivated="Dismiss">
+    <Window.Resources>
+        <Style x:Key="Value" TargetType="TextBlock" BasedOn="{StaticResource TitleText}">
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+        </Style>
+        <Style x:Key="Unit" TargetType="Run">
+            <Setter Property="FontFamily" Value="{StaticResource TextFont}"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Foreground" Value="#354865"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18,16,18,22">
+        <Border Background="#EDF3FC" CornerRadius="19" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="19" ShadowDepth="4" Color="#152B51" Opacity=".24"/>
+            </Border.Effect>
+        </Border>
+        <Border x:Name="Panel" CornerRadius="19" BorderThickness="1" BorderBrush="#CBD8EC">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint=".75,1">
+                    <GradientStop Color="#EDF4FF"/>
+                    <GradientStop Color="#F6F8FC" Offset=".68"/>
+                    <GradientStop Color="#EAF5F7" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel Margin="12,0,12,12">
+                <Grid Height="52" Margin="6,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M1,11 H5 L8,3 L12,18 L15,9 L17,11 H21" VerticalAlignment="Center"
+                              Stroke="#2769EB" StrokeThickness="2" StrokeLineJoin="Round"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <TextBlock Text="硬件监控" Style="{StaticResource SectionTitle}" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Width="32" Height="32" ToolTip="收起 (Esc)" AutomationProperties.Name="收起监控面板"
+                                Click="CloseCard" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Surface" CornerRadius="8" Background="Transparent">
+                                        <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#516581" StrokeThickness="1.4"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Surface" Property="Background" Value="#DDE7F5"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer x:Name="Viewport" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl x:Name="Devices" Margin="0,-8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,8,0,0" Padding="15,12,15,14" CornerRadius="13" Background="#FCFFFFFF"
+                                        BorderThickness="1" BorderBrush="#DDE6F3">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <DockPanel>
+                                            <Border Width="26" Height="26" CornerRadius="7" Background="{Binding Badge}">
+                                                <Path Data="{Binding Symbol}" Stroke="{Binding Accent}" StrokeThickness="1.45"
+                                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Kind}" Style="{StaticResource BodyStrong}" Margin="8,0,10,0"/>
+                                            <TextBlock Text="{Binding Model}" ToolTip="{Binding Model}" Style="{StaticResource SecondaryText}"
+                                                       TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>
+                                        </DockPanel>
+                                        <Grid Grid.Row="1" Margin="0,8,0,10">
+                                            <TextBlock Style="{StaticResource Value}"
+                                                       HorizontalAlignment="Left" ToolTip="使用率"
+                                                       AutomationProperties.Name="{Binding UsageText, StringFormat=使用率 {0}}">
+                                                <Run Text="{Binding Usage, Mode=OneWay, StringFormat={}{0:0}, TargetNullValue=—}"/><Run
+                                                    Style="{StaticResource Unit}" Text="{Binding UsageUnit, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" ToolTip="{Binding TemperatureTip}">
+                                                <Path Data="M3,10 V3 A2,2 0 0 1 7,3 V10 A4,4 0 1 1 3,10 Z M5,7 V14"
+                                                      Stroke="#7789A6" StrokeThickness="1.5" StrokeLineJoin="Round"
+                                                      VerticalAlignment="Center" Margin="0,2,7,0"/>
+                                                <TextBlock Style="{StaticResource Value}" Visibility="{Binding WithTemperature}"
+                                                           AutomationProperties.Name="{Binding TemperatureText}">
+                                                    <Run Text="{Binding Temperature, Mode=OneWay, StringFormat={}{0:0}}"/><Run
+                                                        Style="{StaticResource Unit}" Text=" °C"/>
+                                                </TextBlock>
+                                                <TextBlock Text="温度不可用" Style="{StaticResource SecondaryText}"
+                                                           Visibility="{Binding WithoutTemperature}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Row="2" Height="5">
+                                            <Border CornerRadius="3" Background="{Binding Badge}"/>
+                                            <Border CornerRadius="3" Background="{Binding Accent}"
+                                                    RenderTransformOrigin="0,0.5">
+                                                <Border.RenderTransform>
+                                                    <ScaleTransform ScaleX="{Binding Fraction}"/>
+                                                </Border.RenderTransform>
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="GpuError" Text="无法读取显卡信息" Margin="5,8,0,0" Visibility="Collapsed"
+                           Style="{StaticResource SecondaryText}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

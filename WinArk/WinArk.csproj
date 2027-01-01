@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <ApplicationIcon>WinArk.ico</ApplicationIcon>
     <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
@@ -19,6 +19,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="System.Management" Version="10.0.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,8 +28,16 @@
     <Resource Include="WinArk.ico" />
     <Content Include="$(BaseIntermediateOutputPath)visual\WinArk.LauncherGlass.dll"
              Link="WinArk.LauncherGlass.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(BaseIntermediateOutputPath)visual\WinArk.Monitor.dll"
+             Link="WinArk.Monitor.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="$(BaseIntermediateOutputPath)visual\WinArk.TaskbarVisual.dll" LogicalName="WinArk.TaskbarVisual.dll" />
   </ItemGroup>
+
+  <Target Name="BuildMonitor" BeforeTargets="PrepareForBuild"
+          Inputs="Native\Monitor.cpp;Native\Build.cmd"
+          Outputs="$(BaseIntermediateOutputPath)visual\WinArk.Monitor.dll">
+    <Exec Command="call &quot;$(MSBuildProjectDirectory)\Native\Build.cmd&quot; &quot;$(BaseIntermediateOutputPath)visual&quot; monitor" />
+  </Target>
 
   <Target Name="BuildLauncherGlass" BeforeTargets="PrepareForBuild"
           Inputs="Native\LauncherGlass.cpp;Native\Build.cmd"

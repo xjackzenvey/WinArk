@@ -61,11 +61,12 @@ public partial class SettingsPage : UserControl
         bool enabled = CloseToTraySwitch.IsChecked == true;
         if (!IsLoaded || enabled == Host.Settings.CloseToTray) return;
         if (Host.Settings.TrySave(enabled))
-            SaveError.Text = "";
+            SaveError.Visibility = Visibility.Collapsed;
         else
         {
             CloseToTraySwitch.IsChecked = Host.Settings.CloseToTray;
             SaveError.Text = "未能保存设置，请检查设置文件夹的写入权限。";
+            SaveError.Visibility = Visibility.Visible;
         }
     }
 }

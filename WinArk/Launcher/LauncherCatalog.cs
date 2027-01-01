@@ -9,10 +9,7 @@ internal enum ResultKind { Application, Folder, File }
 internal sealed record LauncherItem(string Name, string Target, ResultKind Kind, string? Alias = null)
 {
     public bool FromStart { get; init; }
-    public string Detail => FromStart
-        ? (Alias?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true ? $"开始菜单  ·  {Alias}" : "开始菜单")
-        : Target;
-    public string TypeLabel => Kind switch { ResultKind.Application => "应用", ResultKind.Folder => "文件夹", _ => "文件" };
+    public string? Location => FromStart ? null : Path.GetDirectoryName(Target);
     public string Glyph => Kind switch { ResultKind.Application => "\uECAA", ResultKind.Folder => "\uE8B7", _ => "\uE8A5" };
 
     public static bool IsApplication(string path) => Path.GetExtension(path).ToLowerInvariant() is

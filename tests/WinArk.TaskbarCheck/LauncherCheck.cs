@@ -157,10 +157,24 @@ internal static partial class Program
             lastList = list.Average;
         }
         test.Background = new SolidColorBrush(Color.FromRgb(18, 33, 86));
-        await Task.Delay(320);
-        var changed = Read();
-        if (lastTop - Sample(changed, 55).Average < 25 || lastList - Sample(changed, 180).Average < 25)
-            throw new Exception("Glass did not reflect changes behind the popup.");
+        // The backdrop and the glass are composed asynchronously by DWM.
+        // Wait for both panes to reflect the new background, not a single frame.
+        var change = Stopwatch.StartNew();
+        while (true)
+        {
+            await Task.Delay(50);
+            var changed = Read();
+            double inputDelta = lastTop - Sample(changed, 55).Average;
+            double listDelta = lastList - Sample(changed, 180).Average;
+            if (inputDelta >= 25 && listDelta >= 25) break;
+            if (change.ElapsedMilliseconds >= 1000)
+                throw new Exception($"Glass did not reflect the backdrop change: input={inputDelta:F1}, list={listDelta:F1}");
+        }
+        Console.WriteLine($"Glass backdrop change observed after {change.ElapsedMilliseconds} ms");
+        // The 300 ms settings debounce is independent of compositor timing.
+        var save = Stopwatch.StartNew();
+        while (save.ElapsedMilliseconds < 500 && new UserSettings(settings).Launcher.Transparency != 100)
+            await Task.Delay(25);
         if (new UserSettings(settings).Launcher.Transparency != 100) throw new Exception("Transparency was not saved.");
         search.Query.Clear();
         await Task.Delay(180);

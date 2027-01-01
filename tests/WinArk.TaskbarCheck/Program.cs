@@ -147,7 +147,7 @@ internal static partial class Program
         var menu = win.TrayIcon!.ContextMenuStrip!;
         menu.Items[0].PerformClick();
         await Task.Delay(100);
-        Assert(win.IsVisible && !win.TrayIcon.Visible, "Tray menu restores window");
+        Assert(win.IsVisible && win.TrayIcon.Visible, "Tray menu restores window without hiding the icon");
         win.Navigation.Navigate(typeof(SettingsPage));
         await Task.Delay(130);
         Assert(toggle.IsChecked == true, "Setting stays enabled after restore");
@@ -480,6 +480,16 @@ internal static partial class Program
                 await CheckLauncher(win, settings, args.ElementAtOrDefault(1), args[0] == "--launcher-live");
                 return;
             }
+            if (args is ["--layout", ..])
+            {
+                await CheckLayout(win, page, Click, pattern, args.ElementAtOrDefault(1));
+                return;
+            }
+            if (args is ["--monitor" or "--monitor-timing", ..])
+            {
+                await CheckMonitor(win, settings, args.ElementAtOrDefault(1), args[0] == "--monitor-timing");
+                return;
+            }
             if (args is ["--tray"])
             {
                 await CheckTray(win, page, settings);
@@ -577,7 +587,7 @@ internal static partial class Program
             catch (Exception e) { Console.Error.WriteLine(e); exit = 1; }
             finally { if (!win.IsExiting) { win.IsExiting = true; win.Close(); } pattern.Close(); File.Delete(settings); app.Shutdown(exit); }
         };
-        if (args is not ["--startup-check" or "--preferences" or "--tray" or "--placement" or "--launcher" or "--launcher-live" or "--glass" or "--glass-drag", ..]) pattern.Show();
+        if (args is not ["--startup-check" or "--preferences" or "--tray" or "--monitor" or "--monitor-timing" or "--layout" or "--placement" or "--launcher" or "--launcher-live" or "--glass" or "--glass-drag", ..]) pattern.Show();
         return app.Run(win);
     }
 }

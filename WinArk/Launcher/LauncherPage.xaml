@@ -4,130 +4,66 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Background="#F5F7FC" Foreground="#17243D">
     <UserControl.Resources>
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#DFE5EE"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-        <Style x:Key="Title" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#17243D"/>
-        </Style>
-        <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#637088"/>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
-        <Style x:Key="Glyph" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="Foreground" Value="#245FE5"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="FontFamily" Value="{StaticResource TextFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="MinHeight" Value="36"/>
         </Style>
         <Style x:Key="KeyCap" TargetType="Border">
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Background" Value="#F5F7FC"/>
             <Setter Property="BorderThickness" Value="1,1,1,2"/>
             <Setter Property="BorderBrush" Value="#DCE3F0"/>
-            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Padding" Value="10,3"/>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="38,12,38,24">
+    <Grid Margin="38,12,38,36">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid Margin="0,0,0,18">
-            <TextBlock Text="启动台" Style="{StaticResource Title}" FontSize="30"/>
+        <Grid>
+            <TextBlock Text="启动台" Style="{StaticResource PageTitle}"/>
             <ui:Button Content="打开搜索" HorizontalAlignment="Right" VerticalAlignment="Center"
-                Icon="{ui:SymbolIcon Search20}" Appearance="Primary" Padding="16,8" Click="OpenSearch"/>
+                Icon="{ui:SymbolIcon Search20}" Appearance="Primary" Padding="16,6" Margin="0,0,0,20" Click="OpenSearch"/>
         </Grid>
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="20,16,20,13">
+        <Border Grid.Row="1" Style="{StaticResource SettingsCard}" Padding="20,0,20,16">
           <StackPanel>
-            <DockPanel>
-                <TextBlock Text="&#xE765;" Style="{StaticResource Glyph}" Margin="0,0,18,0"/>
-                <ui:ToggleSwitch DockPanel.Dock="Right" x:Name="Shortcut" OnContent="开" OffContent="关"
+            <DockPanel Height="70" ToolTip="开启后，Alt + 空格将替代 Windows 窗口菜单快捷键">
+                <TextBlock Text="&#xE765;" Style="{StaticResource SettingGlyph}" Margin="0,0,16,0"/>
+                <ui:ToggleSwitch DockPanel.Dock="Right" x:Name="Shortcut" OnContent="" OffContent=""
                     VerticalAlignment="Center" AutomationProperties.Name="启用 Alt 加空格全局快捷键"
+                    AutomationProperties.HelpText="开启后替代 Windows 窗口菜单快捷键"
                     Checked="ToggleShortcut" Unchecked="ToggleShortcut"/>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,24,0">
-                    <Border Style="{StaticResource KeyCap}"><TextBlock Text="Alt" FontWeight="SemiBold"/></Border>
-                    <TextBlock Text="+" Foreground="#637088" VerticalAlignment="Center" Margin="7,0"/>
-                    <Border Style="{StaticResource KeyCap}"><TextBlock Text="空格" FontWeight="SemiBold"/></Border>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,22,0">
+                    <Border Style="{StaticResource KeyCap}"><TextBlock Text="Alt" Style="{StaticResource SettingLabel}"/></Border>
+                    <TextBlock Text="+" Foreground="{StaticResource SecondaryBrush}" VerticalAlignment="Center" Margin="7,0"/>
+                    <Border Style="{StaticResource KeyCap}"><TextBlock Text="空格" Style="{StaticResource SettingLabel}"/></Border>
                 </StackPanel>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="全局快捷键" Style="{StaticResource Title}"/>
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="开启后，按 Alt + 空格打开搜索，替代系统窗口菜单。"/>
-                </StackPanel>
+                <TextBlock Text="全局快捷键" Style="{StaticResource SettingLabel}"/>
             </DockPanel>
-            <Border Height="1" Margin="0,15,0,12" Background="#E6EBF3"/>
+            <Border Height="1" Margin="0,0,0,16" Background="#E6EBF3"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="258"/>
                 </Grid.ColumnDefinitions>
-                <Grid VerticalAlignment="Center" Margin="0,0,26,0">
+                <Grid VerticalAlignment="Center" Margin="0,0,28,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="毛玻璃透明度" Style="{StaticResource Title}"/>
-                    <TextBlock x:Name="TransparencyValue" HorizontalAlignment="Right" Foreground="#245FE5"
-                         FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Grid.Row="1" Style="{StaticResource Hint}" Margin="0,5,0,0"
-                         Text="点击「打开搜索」，边拖动边查看搜索框和结果列表。"/>
-                    <Slider Grid.Row="2" x:Name="GlassSlider" Minimum="0" Maximum="100" Height="30"
-                         Margin="0,7,0,0" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True"
-                         TickFrequency="1" SmallChange="1" LargeChange="10" ValueChanged="ChangeTransparency"
-                         AutomationProperties.Name="启动台毛玻璃透明度" Cursor="Hand">
-                        <Slider.Resources>
-                            <Style x:Key="Rail" TargetType="RepeatButton">
-                                <Setter Property="Focusable" Value="False"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="RepeatButton">
-                                            <Grid Background="Transparent">
-                                                <Border Background="{TemplateBinding Background}" Height="4" CornerRadius="2"/>
-                                            </Grid>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Slider.Resources>
-                        <Slider.Template>
-                            <ControlTemplate TargetType="Slider">
-                                <Track x:Name="PART_Track">
-                                    <Track.DecreaseRepeatButton>
-                                        <RepeatButton Style="{StaticResource Rail}" Background="#245FE5" Command="Slider.DecreaseLarge"/>
-                                    </Track.DecreaseRepeatButton>
-                                    <Track.Thumb>
-                                        <Thumb Width="20" Height="20">
-                                            <Thumb.Template>
-                                                <ControlTemplate TargetType="Thumb">
-                                                    <Border CornerRadius="10" Background="#245FE5" BorderThickness="4" BorderBrush="White">
-                                                        <Border.Effect>
-                                                            <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.3"/>
-                                                        </Border.Effect>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Thumb.Template>
-                                        </Thumb>
-                                    </Track.Thumb>
-                                    <Track.IncreaseRepeatButton>
-                                        <RepeatButton Style="{StaticResource Rail}" Background="#D4DBE8" Command="Slider.IncreaseLarge"/>
-                                    </Track.IncreaseRepeatButton>
-                                </Track>
-                            </ControlTemplate>
-                        </Slider.Template>
-                    </Slider>
+                    <TextBlock Text="毛玻璃透明度" Style="{StaticResource SettingLabel}"/>
+                    <TextBlock x:Name="TransparencyValue" HorizontalAlignment="Right" Style="{StaticResource SliderValue}"/>
+                    <Slider Grid.Row="1" x:Name="GlassSlider" Minimum="0" Maximum="100" Margin="0,8,0,0"
+                            Style="{StaticResource AdjustmentSlider}" IsMoveToPointEnabled="True" SmallChange="1" LargeChange="10"
+                            ValueChanged="ChangeTransparency" AutomationProperties.Name="启动台毛玻璃透明度"/>
                 </Grid>
                 <!-- Both panes use the same tint as the live launcher. The sample
                      only blurs the supplied wallpaper, never the labels. -->
@@ -165,7 +101,6 @@
                             <Border Grid.Row="1" BorderBrush="#27506482" BorderThickness="0,1,0,0" Padding="5">
                                 <Border CornerRadius="6" Background="#87E2EEFF" Padding="8,0">
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="应用" Style="{StaticResource Hint}" FontSize="10" VerticalAlignment="Center"/>
                                         <TextBlock Text="&#xE8EF;" FontFamily="Segoe Fluent Icons" Foreground="#245FE5" FontSize="15" VerticalAlignment="Center"/>
                                         <TextBlock Text="计算器" Margin="8,0,0,0" FontSize="12" Foreground="#182235" VerticalAlignment="Center"/>
                                     </DockPanel>
@@ -177,72 +112,77 @@
             </Grid>
           </StackPanel>
         </Border>
-        <TextBlock Grid.Row="2" x:Name="Error" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#B42318" Visibility="Collapsed"/>
-        <Grid Grid.Row="3" Margin="0,15,0,9">
-            <TextBlock Style="{StaticResource Title}" FontSize="18" VerticalAlignment="Center" Text="搜索范围"/>
+        <TextBlock Grid.Row="2" x:Name="Error" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#B42318" Visibility="Collapsed"/>
+        <Grid Grid.Row="3" Margin="0,24,0,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="搜索范围" Style="{StaticResource SectionTitle}"/>
+                <TextBlock x:Name="Total" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <ui:Button Icon="{ui:SymbolIcon ArrowClockwise20}" Padding="7" Margin="6,0,0,0" Appearance="Transparent" BorderThickness="0"
+                    x:Name="RefreshButton" Click="Refresh" ToolTip="刷新索引" AutomationProperties.Name="刷新索引"/>
+            </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock x:Name="Total" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                <ui:Button Icon="{ui:SymbolIcon ArrowClockwise20}" Padding="7,5" Content="刷新" Appearance="Transparent"
-                    x:Name="RefreshButton" Click="Refresh" ToolTip="重新建立索引"/>
+                <ui:Button Icon="{ui:SymbolIcon Add20}" Content="添加应用" Padding="12,6" Click="AddApps"/>
+                <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon FolderAdd20}" Content="添加文件夹" Padding="12,6"
+                           Click="AddFolders" ToolTip="包含文件和子文件夹"/>
             </StackPanel>
         </Grid>
-        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="20,13">
-            <DockPanel>
-                <Path Data="M0,0 H9 V9 H0 Z M11,0 H20 V9 H11 Z M0,11 H9 V20 H0 Z M11,11 H20 V20 H11 Z"
-                    Fill="#245FE5" Width="20" Height="20" VerticalAlignment="Center" Margin="1,0,19,0"/>
-                <TextBlock x:Name="StartCount" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Hint}"/>
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Title}" Text="开始菜单"/>
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,5,0,0" Text="默认收录开始菜单中的应用，包括 Microsoft Store 应用。"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-        <Grid Grid.Row="5" Margin="0,15,0,9">
-            <TextBlock Style="{StaticResource Title}" FontSize="18" VerticalAlignment="Center" Text="自定义来源"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Icon="{ui:SymbolIcon Add20}" Content="添加应用" Padding="12,7" Click="AddApps"/>
-                <ui:Button Margin="10,0,0,0" Icon="{ui:SymbolIcon FolderAdd20}" Content="添加文件夹" Padding="12,7" Click="AddFolders"/>
-            </StackPanel>
-        </Grid>
-        <Border Grid.Row="6" Style="{StaticResource Card}" AllowDrop="True" Drop="AddDropped" DragOver="DragSources">
+        <Border Grid.Row="4" Style="{StaticResource SettingsCard}" AllowDrop="True" Drop="AddDropped" DragOver="DragSources">
             <Grid>
-                <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Border Background="#EEF4FF" Width="40" Height="40" CornerRadius="20" Margin="0,0,0,6">
-                        <TextBlock Text="&#xE8F4;" HorizontalAlignment="Center" Style="{StaticResource Glyph}" FontSize="24"/>
-                    </Border>
-                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource Title}" FontSize="15" Text="添加更多搜索来源"/>
-                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource Hint}" Margin="0,7,0,0"
-                        Text="把应用、快捷方式或文件夹拖到这里，也可以用上方按钮添加。"/>
-                </StackPanel>
-                <ScrollViewer x:Name="SourcesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl x:Name="Sources" Margin="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Height="66" Margin="20,0" ToolTip="包含 Microsoft Store 应用">
+                    <Path Data="M0,0 H9 V9 H0 Z M11,0 H20 V9 H11 Z M0,11 H9 V20 H0 Z M11,11 H20 V20 H11 Z"
+                          Fill="#245FE5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="StartCount" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Hint}"/>
+                    <TextBlock Style="{StaticResource SettingLabel}" Text="开始菜单"/>
+                </DockPanel>
+                <Grid Grid.Row="1" x:Name="EmptyState" Margin="18,0,18,18">
+                    <Rectangle RadiusX="10" RadiusY="10" Fill="#F8FAFE" Stroke="#BFCFE8" StrokeDashArray="5 4"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE8F4;" Style="{StaticResource SettingGlyph}" HorizontalAlignment="Center"
+                                   FontSize="28" Margin="0,0,0,10"/>
+                        <TextBlock Style="{StaticResource SettingLabel}" Foreground="{StaticResource SecondaryBrush}" Text="拖入应用或文件夹"/>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer Grid.Row="1" x:Name="SourcesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="Sources">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="14,10,8,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="42"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}"/>
-                                    <StackPanel Grid.Column="1" Margin="0,0,10,0" ToolTip="{Binding Path}">
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Title}" FontSize="14" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Path}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding Label}" Grid.Column="2" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,14,0"/>
-                                    <ui:Button Grid.Column="3" Content="移除" Appearance="Transparent" VerticalAlignment="Center"
-                                        ToolTip="从索引中移除，保留磁盘上的原文件" Click="RemoveSource"/>
-                                </Grid>
+                                <Border BorderThickness="0,1,0,0" BorderBrush="#E6EBF3" Margin="20,0" Padding="0,12">
+                                    <Grid ToolTip="{Binding Path}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource SettingGlyph}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource SettingLabel}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Label}" Margin="12,0,12,0"
+                                                   MaxWidth="340" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Missing}" Value="True">
+                                                            <Setter Property="Foreground" Value="#B42318"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <ui:Button Grid.Column="3" Icon="{ui:SymbolIcon Dismiss20}" Padding="7" Appearance="Transparent" BorderThickness="0"
+                                                   AutomationProperties.Name="{Binding Name, StringFormat=移除 {0}}"
+                                                   ToolTip="从索引中移除，保留原文件" Click="RemoveSource"/>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
         </Border>
-        <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="0,15,0,0">
-            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" Foreground="#637088" FontSize="15" Margin="0,0,9,0"/>
-            <TextBlock Style="{StaticResource Hint}" Text="文件夹会包含所有子文件夹。仅索引名称和路径，移除来源不会删除文件。"/>
-        </StackPanel>
     </Grid>
 </UserControl>
